@@ -432,9 +432,84 @@
     .nav { display: none; }
     .section { page-break-inside: avoid; }
   }
+
+  /* TODAY PLANNER */
+  .today-shell { background:#fff; border-bottom:1px solid var(--rule); }
+  .today-wrap { max-width:900px; margin:0 auto; padding:34px 40px 42px; }
+  .today-top { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; margin-bottom:20px; }
+  .today-kicker { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); }
+  .today-title { font-family:'Playfair Display',serif; font-size:34px; line-height:1.1; margin-top:4px; }
+  .today-day { text-align:right; font-family:'DM Mono',monospace; font-size:12px; color:var(--mid); }
+  .outcome-card { background:var(--ink); color:var(--paper); padding:20px; border-radius:6px; margin:18px 0; display:flex; justify-content:space-between; gap:20px; align-items:end; }
+  .outcome-card .big { font-family:'Playfair Display',serif; font-size:25px; }
+  .outcome-card .big strong { color:var(--accent-light); font-size:38px; }
+  .outcome-card .small { text-align:right; color:#a09a90; font-size:12px; }
+  .planner-progress { height:6px; background:var(--cream); border-radius:10px; overflow:hidden; margin:18px 0 6px; }
+  .planner-progress span { display:block; height:100%; background:var(--accent); width:0; transition:.2s; }
+  .planner-meta { display:flex; justify-content:space-between; font-size:12px; color:var(--mid); }
+  .next-card { margin:20px 0 26px; padding:18px 20px; background:#f8eee9; border-left:3px solid var(--accent); display:flex; justify-content:space-between; gap:16px; align-items:center; }
+  .next-label,.planner-label { font-size:10px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--mid); }
+  .next-name { font-family:'Playfair Display',serif; font-size:20px; margin-top:3px; }
+  .planner-btn { border:0; background:var(--ink); color:white; padding:10px 15px; min-height:42px; border-radius:4px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:600; }
+  .planner-btn.secondary { background:transparent; color:var(--ink); border:1px solid var(--rule); }
+  .planner-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .planner-panel { border:1px solid var(--rule); background:white; border-radius:4px; overflow:hidden; }
+  .planner-panel h3 { padding:13px 16px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--mid); background:var(--cream); }
+  .planner-task { display:grid; grid-template-columns:36px 1fr auto; gap:8px; align-items:center; min-height:62px; padding:9px 14px; border-top:1px solid var(--rule); }
+  .planner-task:first-of-type { border-top:0; }
+  .planner-task.done .task-name { text-decoration:line-through; color:var(--mid); }
+  .task-check { width:26px; height:26px; border:1px solid var(--rule); border-radius:50%; background:white; cursor:pointer; color:transparent; font-weight:700; }
+  .planner-task.done .task-check { background:var(--green); color:white; border-color:var(--green); }
+  .task-name { font-weight:600; font-size:14px; }
+  .task-detail { color:var(--mid); font-size:12px; }
+  .actual-input { width:72px; padding:7px 8px; border:1px solid var(--rule); font:inherit; font-size:13px; text-align:right; }
+  .weekly-planner { margin-top:24px; border-top:1px solid var(--rule); padding-top:22px; }
+  .weekly-head { display:flex; justify-content:space-between; gap:15px; align-items:center; margin-bottom:12px; }
+  .week-table-wrap { overflow-x:auto; }
+  .week-table { width:100%; border-collapse:collapse; min-width:680px; font-size:12px; }
+  .week-table th { text-align:left; color:var(--mid); font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:8px; border-bottom:1px solid var(--rule); }
+  .week-table td { padding:7px 8px; border-bottom:1px solid var(--cream); }
+  .week-table input,.week-table select { width:100%; min-height:36px; border:1px solid var(--rule); background:white; padding:5px 7px; font:inherit; font-size:12px; }
+  .save-note { font-size:12px; color:var(--green); margin-top:8px; min-height:18px; }
+  .today-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  @media(max-width:700px){ .today-wrap{padding:28px 20px 34px}.planner-grid{grid-template-columns:1fr}.outcome-card{align-items:flex-start;flex-direction:column}.outcome-card .small{text-align:left}.today-top{align-items:flex-start}.today-title{font-size:30px} }
+
 </style>
 </head>
 <body>
+
+
+<!-- INTERACTIVE TODAY -->
+<section class="today-shell" id="today">
+  <div class="today-wrap">
+    <div class="today-top">
+      <div><div class="today-kicker">Your daily operating plan</div><div class="today-title" id="todayDate">Today</div></div>
+      <div class="today-day"><strong id="dayNumber">DAY 1 / 180</strong><br><span id="daysRemaining">179 days remaining</span></div>
+    </div>
+    <div class="outcome-card"><div><div class="planner-label" style="color:#a09a90">180-DAY OUTCOME</div><div class="big">Comfortably wear <strong>32″</strong> pants</div></div><div class="small">CURRENT MILESTONE<br><strong style="color:var(--paper);font-size:16px">34″ comfortably</strong></div></div>
+    <div class="planner-progress"><span id="todayProgress"></span></div><div class="planner-meta"><span id="todayCount">0 of 7 complete</span><span id="todayPct">0%</span></div>
+    <div class="next-card"><div><div class="next-label">Next up</div><div class="next-name" id="nextTask">Set this week's training plan</div><div class="task-detail" id="nextDetail">Use the weekly planner below.</div></div><button class="planner-btn" id="nextDone" type="button">Done</button></div>
+    <div class="planner-grid">
+      <div class="planner-panel"><h3>Training · Target vs Actual</h3>
+        <div class="planner-task" data-key="strength"><button class="task-check" type="button">✓</button><div><div class="task-name">Strength</div><div class="task-detail" id="strengthTarget">No target today</div></div><div><input class="actual-input" id="strengthActual" type="number" min="0" max="300" placeholder="min" aria-label="Strength actual minutes"></div></div>
+        <div class="planner-task" data-key="cardio"><button class="task-check" type="button">✓</button><div><div class="task-name" id="cardioName">Cardio</div><div class="task-detail" id="cardioTarget">No target today</div></div><div><input class="actual-input" id="cardioActual" type="number" min="0" max="500" placeholder="min" aria-label="Cardio actual minutes"></div></div>
+        <div class="planner-task" data-key="walk"><button class="task-check" type="button">✓</button><div><div class="task-name">Walk</div><div class="task-detail">Daily movement target</div></div><div><input class="actual-input" id="walkActual" type="number" min="0" max="30" step="0.1" placeholder="miles" aria-label="Walk actual miles"></div></div>
+      </div>
+      <div class="planner-panel"><h3>Daily Execution</h3>
+        <div class="planner-task" data-key="am"><button class="task-check" type="button">✓</button><div><div class="task-name">AM supplements</div><div class="task-detail">Morning stack</div></div></div>
+        <div class="planner-task" data-key="protein"><button class="task-check" type="button">✓</button><div><div class="task-name">Protein target</div><div class="task-detail">150–180g</div></div></div>
+        <div class="planner-task" data-key="nutrition"><button class="task-check" type="button">✓</button><div><div class="task-name">Nutrition on plan</div><div class="task-detail">Execute the nutrition plan</div></div></div>
+        <div class="planner-task" data-key="mobility"><button class="task-check" type="button">✓</button><div><div class="task-name">Mobility</div><div class="task-detail">10 minutes</div></div></div>
+        <div class="planner-task" data-key="pm"><button class="task-check" type="button">✓</button><div><div class="task-name">PM supplements</div><div class="task-detail">Evening stack</div></div></div>
+      </div>
+    </div>
+    <div class="weekly-planner">
+      <div class="weekly-head"><div><div class="planner-label">Sunday planning</div><div style="font-family:'Playfair Display',serif;font-size:22px">Set This Week's Training</div></div><div class="today-actions"><button class="planner-btn secondary" id="clearWeek" type="button">Clear</button><button class="planner-btn" id="saveWeek" type="button">Save Week</button></div></div>
+      <div class="week-table-wrap"><table class="week-table"><thead><tr><th>Day</th><th>Strength target</th><th>Cardio type</th><th>Cardio target</th></tr></thead><tbody id="weekRows"></tbody></table></div>
+      <div class="save-note" id="saveNote"></div>
+    </div>
+  </div>
+</section>
 
 <!-- MASTHEAD -->
 <div class="masthead">
@@ -464,6 +539,7 @@
 <!-- NAV -->
 <nav class="nav">
   <div class="nav-inner">
+    <a href="#today">Today</a>
     <a href="#schedule">Daily Schedule</a>
     <a href="#exercise">Exercise</a>
     <a href="#supplements">Supplements</a>
@@ -1276,6 +1352,29 @@
 <div class="footer">
   The 180 Plan · Built May 2026 · Review with Function Health bloodwork at Day 0 and Day 90 · This document is a personal health protocol, not medical advice.
 </div>
+
+
+<script>
+(() => {
+ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+ const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+ const now=new Date(), today=iso(now), startKey='180_start_date'; if(!localStorage.getItem(startKey)) localStorage.setItem(startKey,today);
+ const start=new Date(localStorage.getItem(startKey)+'T12:00:00'), day=Math.max(1,Math.min(180,Math.floor((new Date(today+'T12:00:00')-start)/86400000)+1));
+ $('#todayDate').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}); $('#dayNumber').textContent='DAY '+day+' / 180'; $('#daysRemaining').textContent=(180-day)+' days remaining';
+ const monday=(d=>{const x=new Date(d);const n=(x.getDay()+6)%7;x.setDate(x.getDate()-n);return iso(x)})(now), weekKey='180_week_'+monday;
+ const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']; let week=JSON.parse(localStorage.getItem(weekKey)||'null')||days.map(day=>({day,strength:'',cardioType:'',cardio:''}));
+ const body=$('#weekRows'); function renderWeek(){body.innerHTML='';week.forEach((r,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${r.day}</strong></td><td><input data-i="${i}" data-f="strength" type="number" min="0" max="300" placeholder="min" value="${r.strength}"></td><td><select data-i="${i}" data-f="cardioType"><option value="">—</option>${['Zone 2','Peloton','Intervals','Outdoor ride','Walk / hike','Other'].map(v=>`<option ${r.cardioType===v?'selected':''}>${v}</option>`).join('')}</select></td><td><input data-i="${i}" data-f="cardio" type="number" min="0" max="500" placeholder="min" value="${r.cardio}"></td>`;body.appendChild(tr)}); body.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',e=>week[+e.target.dataset.i][e.target.dataset.f]=e.target.value)); }
+ renderWeek();
+ $('#saveWeek').addEventListener('click',()=>{localStorage.setItem(weekKey,JSON.stringify(week));$('#saveNote').textContent='Week saved on this device.';applyTargets();}); $('#clearWeek').addEventListener('click',()=>{week=days.map(day=>({day,strength:'',cardioType:'',cardio:''}));renderWeek();$('#saveNote').textContent='Cleared — save when ready.'});
+ const actualKey='180_actual_'+today, actual=JSON.parse(localStorage.getItem(actualKey)||'{}'); const checksKey='180_checks_'+today, checks=JSON.parse(localStorage.getItem(checksKey)||'{}');
+ const dow=(now.getDay()+6)%7; function applyTargets(){const r=week[dow];$('#strengthTarget').textContent=r.strength?`Target ${r.strength} min`:'No strength target today';$('#cardioName').textContent=r.cardioType||'Cardio';$('#cardioTarget').textContent=r.cardio?`Target ${r.cardio} min`:'No cardio target today'; if(!r.strength){document.querySelector('[data-key="strength"]').style.opacity=.48} else document.querySelector('[data-key="strength"]').style.opacity=1;if(!r.cardio){document.querySelector('[data-key="cardio"]').style.opacity=.48}else document.querySelector('[data-key="cardio"]').style.opacity=1; update();} applyTargets();
+ ['strengthActual','cardioActual','walkActual'].forEach(id=>{const el=$('#'+id);if(actual[id]!=null)el.value=actual[id];el.addEventListener('input',()=>{actual[id]=el.value;localStorage.setItem(actualKey,JSON.stringify(actual));update();});});
+ $$('.planner-task').forEach(t=>{const k=t.dataset.key;if(checks[k])t.classList.add('done');t.querySelector('.task-check').addEventListener('click',()=>{checks[k]=!checks[k];t.classList.toggle('done',!!checks[k]);localStorage.setItem(checksKey,JSON.stringify(checks));update();});});
+ function activeTasks(){const r=week[dow];return $$('.planner-task').filter(t=>!((t.dataset.key==='strength'&&!r.strength)||(t.dataset.key==='cardio'&&!r.cardio)));}
+ function update(){const r=week[dow]; if(r.strength&&+actual.strengthActual>=+r.strength)checks.strength=true;if(r.cardio&&+actual.cardioActual>=+r.cardio)checks.cardio=true;localStorage.setItem(checksKey,JSON.stringify(checks));$$('.planner-task').forEach(t=>t.classList.toggle('done',!!checks[t.dataset.key]));const tasks=activeTasks(), done=tasks.filter(t=>checks[t.dataset.key]).length,p=Math.round(done/tasks.length*100);$('#todayProgress').style.width=p+'%';$('#todayCount').textContent=done+' of '+tasks.length+' complete';$('#todayPct').textContent=p+'%';const n=tasks.find(t=>!checks[t.dataset.key]);if(n){$('#nextTask').textContent=n.querySelector('.task-name').textContent;$('#nextDetail').textContent=n.querySelector('.task-detail').textContent;$('#nextDone').disabled=false}else{$('#nextTask').textContent='Day complete';$('#nextDetail').textContent='Everything planned for today is done.';$('#nextDone').disabled=true}}
+ $('#nextDone').addEventListener('click',()=>{const n=activeTasks().find(t=>!checks[t.dataset.key]);if(n)n.querySelector('.task-check').click()}); update();
+})();
+</script>
 
 </body>
 </html>
